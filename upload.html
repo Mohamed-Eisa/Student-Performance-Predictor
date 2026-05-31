@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Dataset</title>
+ <style>
+    body {
+        background: linear-gradient(135deg, #0f172a, #111827);
+        color: white;
+        font-family: 'Segoe UI', sans-serif;
+        min-height: 100vh;
+        padding: 25px;
+    }
+   
+    .top-nav {
+    max-width: 950px;
+    margin: 0 auto 25px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top-nav h2 {
+    margin: 0;
+    font-size: 22px;
+    color: white;
+}
+
+.top-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: bold;
+}
+
+.top-nav a:hover {
+    color: #60a5fa;
+}
+
+
+    .container {
+         transition: 0.3s ease;
+        max-width: 950px;
+        margin: auto;
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 18px;
+        padding: 35px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .container:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+}
+
+    h1 {
+        color: white;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    p {
+        color: #cbd5e1;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 15px;
+        display: block;
+    }
+
+    input, select, button {
+        margin-top: 10px;
+        padding: 12px;
+        width: 100%;
+        border-radius: 10px;
+        border: none;
+    }
+
+    input, select {
+        background: #1e293b;
+        color: white;
+    }
+
+    button, .btn {
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    button:hover, .btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+
+    .results, .preview-box {
+        margin-top: 25px;
+        padding: 20px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+    }
+
+    .results {
+        border-left: 5px solid #22c55e;
+    }
+
+    .preview-box {
+        border-left: 5px solid #facc15;
+    }
+
+    .back {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #475569, #64748b);
+}
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .data-table th {
+        background: #1f2937;
+        color: white;
+        padding: 10px;
+    }
+
+    .data-table td {
+        padding: 10px;
+        border-bottom: 1px solid #4b5563;
+        color: #e5e7eb;
+    }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <h2>Student ML Dashboard</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/upload">Upload Dataset</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Upload Student Dataset</h1>
+    <p>Upload a CSV file, choose the target column, and train a new prediction model.</p>
+
+    {% if error %}
+    <div class="results" style="border-left: 5px solid #ef4444;">
+        <h2>Error</h2>
+        <p>{{ error }}</p>
+    </div>
+{% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+    {% if not columns %}
+        <label>Upload CSV file:</label>
+        <input type="file" name="dataset" accept=".csv" required>
+
+        <button type="submit" name="preview">Load Columns</button>
+    {% endif %}
+
+    {% if columns %}
+
+    <div class="preview-box">
+    <h2>Dataset Preview</h2>
+    <p><strong>Rows:</strong> {{ row_count }}</p>
+    <p><strong>Columns:</strong> {{ column_count }}</p>
+
+    <div class="table-wrapper">
+        {{ preview_table|safe }}
+    </div>
+</div>
+
+
+        <label>Select Target Column:</label>
+
+        <select name="target_column">
+            {% for col in columns %}
+                <option value="{{ col }}">{{ col }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" name="train">Train Model</button>
+    {% endif %}
+
+</form>
+    {% if success %}
+    <div class="results" style="border-left: 5px solid #22c55e;">
+        <h2>Success</h2>
+        <p>{{ success }}</p>
+        <p><strong>Rows used:</strong> {{ trained_rows }}</p>
+        <p><strong>Columns used:</strong> {{ trained_columns }}</p>
+        <p><strong>Target column:</strong> {{ trained_target }}</p>
+    </div>
+{% endif %}
+
+    {% if mae %}
+        <div class="results">
+            <h2>Model Results</h2>
+            <p><strong>MAE:</strong> {{ mae }}</p>
+            <p><strong>R² Score:</strong> {{ r2 }}</p>
+            <p>Lower MAE is better. Higher R² means the model explains the data better.</p>
+        </div>
+    {% endif %}
+
+    <a href="/" class="btn back">Back to Home</a>
+</div>
+
+</body>
+</html>
